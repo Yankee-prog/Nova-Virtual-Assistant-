@@ -1,4 +1,3 @@
-
 import pyttsx3 #text-speech conversion
 import speech_recognition as sr  #speech recognition voice[0],voice[1]
 import datetime #actual date and time
@@ -6,6 +5,7 @@ import wikipedia #to read,speak the senetences from wikipedia
 import webbrowser #to open any websites
 import musiclib
 import os #for apps
+import psutil
 
 def speak(audio):
     engine = pyttsx3.init('sapi5')  # init fresh each time
@@ -13,6 +13,16 @@ def speak(audio):
     engine.setProperty('voice', voices[1].id)  # voice[1]=female-voice, voice[0]=male 
     engine.say(audio)
     engine.runAndWait()
+
+#battery fnx 
+def get_battery():
+    battery=psutil.sensors_battery()
+    percentage=battery.percent
+    plugged=battery.power_plugged
+    if plugged:
+        return(f"Battery is at{percentage} percent and charging")
+    else:
+        return(f"Battery is at{percentage} percent")
 
 #Greeting
 def wishMe():
@@ -42,7 +52,6 @@ def takeCommand(): #it takes all the commands in audio form and returns them in 
 
         if(query.lower()=="nova"): #this program gets activiated from the start of the program itself , this jarvis word is  for checking the working state of the system is fine
             speak("Yes Chief")
-
         
     except Exception as e:  # if it fails to listen user command than it will return the below string with NONE
         print("Say That Again Please...")
@@ -69,6 +78,7 @@ if __name__ == "__main__":
         elif 'open google' in query:
             webbrowser.open("https://www.google.com/")
         
+        
         elif 'open linkedin' in query:
             webbrowser.open("https://www.linkedin.com/feed/")
         
@@ -84,6 +94,18 @@ if __name__ == "__main__":
         elif 'open spotify' in query:
             webbrowser.open("https://www.spotify.com/")
         
+        
+        #making nova ALIVE:
+        elif 'good one' in query:
+            speak("Thank you Chief!, I'm always here to help")
+        
+        elif 'how is your day' in query:
+            speak("I’m doing great! Thanks for asking. How about you?")
+        
+        elif 'doing good' in query or 'i am good' in query:
+            speak("Great! Anything you need, I am here to help")
+
+
         #apps
         elif 'open notepad' in query:
             os.startfile("notepad.exe")
@@ -91,6 +113,9 @@ if __name__ == "__main__":
         elif 'open calculator' in query:
             os.startfile("calc.exe")
         
+        elif 'open chrome' in query:
+            os.startfile("chrome.exe")
+
         #setting:
         #it uses os.system("start ms-settings:") ,it is necessary to put (:) as it is in URL of the system
         elif 'open settings' in query:
@@ -100,6 +125,8 @@ if __name__ == "__main__":
         elif 'introduce yourself' in query:
             speak("Hello! I am Nova, your personal virtual assistant, designed to help you with information, tasks, and entertainment. I was created by my chief Shree, who programmed me to listen, understand, and respond to your commands in real time. Whether you need to search the web, play music, check the time, or explore something new, I am always ready to assist you. Together, let's make your day smarter and easier.")
 
+
+
         #music:
         #query=command that user gives, if play music exits in query than replace play music with the user commmand ie ""(empty string) and if that song play night exits in  the file musiclib than play the song 
         elif 'play music' in query:
@@ -108,7 +135,7 @@ if __name__ == "__main__":
                 webbrowser.open(musiclib.music[song])
         
         #Real-time Features:
-        elif 'the time' in query:
+        elif 'time' in query:
             strtime=datetime.datetime.now().strftime("%H,%M,%S")
             speak(f"Chief the time is{strtime}")
         
@@ -117,6 +144,10 @@ if __name__ == "__main__":
             
         elif 'news' in query:
             webbrowser.open("https://news.google.com/home?hl=en-IN&gl=IN&ceid=IN:en")
+        
+        elif 'battery' in query:
+            response=get_battery()
+            speak(response)
         
         #search and automation
         elif 'search for' in query:
